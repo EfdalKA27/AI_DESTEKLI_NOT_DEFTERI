@@ -1,0 +1,19 @@
+# Yerel SQLite veritabanı (kişisel notlar ve API anahtarları)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python önbellek ve sanal ortam dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+
+# Editör ve işletim sistemi dosyaları
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

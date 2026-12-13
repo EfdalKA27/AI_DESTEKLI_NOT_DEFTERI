@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NotZeka — Yapay Zeka Destekli Not Alma</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Kenar Çubuğu">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+            </svg>
+          </span>
+          <div>
+            <div class="brand-name">NotZeka</div>
+            <div class="brand-sub">AI Not Defteri</div>
+          </div>
+        </div>
+        <button id="theme-toggle-btn" class="icon-btn" title="Temayı Değiştir" aria-label="Temayı Değiştir">
+          <svg id="theme-icon-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-cta">
+        <button id="new-note-btn" class="btn btn-primary btn-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Yeni Not</span>
+          <kbd>Ctrl+N</kbd>
+        </button>
+      </div>
+
+      <nav class="sidebar-scroll">
+        <div class="nav-section">
+          <div class="nav-section-title">Görünümler</div>
+          <button class="nav-item active" data-view="all">
+            <span class="nav-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Tüm Notlar
+            </span>
+            <span id="count-all" class="count-pill">0</span>
+          </button>
+          <button class="nav-item" data-view="pinned">
+            <span class="nav-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              Sabitlenenler
+            </span>
+            <span id="count-pinned" class="count-pill">0</span>
+          </button>
+          <button class="nav-item" data-view="archived">
+            <span class="nav-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+              Arşiv
+            </span>
+            <span id="count-archived" class="count-pill">0</span>
+          </button>
+          <button class="nav-item" data-view="trash">
+            <span class="nav-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              Çöp Kutusu
+            </span>
+            <span id="count-trash" class="count-pill">0</span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-header">
+            <span class="nav-section-title">Klasörler</span>
+            <button id="add-folder-btn" class="icon-btn-sm" title="Yeni Klasör Oluştur">+</button>
+          </div>
+          <div id="folders-list" class="folders-list"></div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Etiketler</div>
+          <div id="tags-cloud" class="tags-cloud"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="open-settings-btn" class="provider-status-btn" title="Yapay Zeka ve Uygulama Ayarları">
+          <span class="status-dot"></span>
+          <div class="provider-status-text">
+            <span class="provider-status-label">AI Motoru</span>
+            <strong id="sidebar-provider-name">Yerel Çevrimdışı AI</strong>
+          </div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Middle Notes List Pane -->
+    <section id="note-list-pane" class="note-list-pane" aria-label="Not Listesi">
+      <div class="list-header">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="search" placeholder="Notlarda ara... (Ctrl+K)" autocomplete="off" />
+          <button id="clear-search-btn" class="icon-btn-sm hidden" title="Aramayı Temizle">×</button>
+        </div>
+        <div class="list-meta-bar">
+          <span id="list-heading" class="list-heading">Tüm Notlar</span>
+          <span id="list-count-badge" class="list-count-badge">0 not</span>
+        </div>
+        <div id="active-filter-banner" class="active-filter-banner hidden">
+          <span id="active-filter-text"></span>
+          <button id="clear-filter-btn" class="clear-filter-btn">Temizle ×</button>
+        </div>
+      </div>
+
+      <div id="notes-list" class="notes-list"></div>
+    </section>
+
+    <!-- Main Editor Workspace -->
+    <main id="workspace" class="workspace">
+      <header class="editor-toolbar">
+        <div class="toolbar-left">
+          <button id="toggle-sidebar-btn" class="icon-btn mobile-only" title="Menü">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <select id="note-folder-select" class="folder-select" title="Klasör Seç">
+            <option value="">Klasörsüz</option>
+          </select>
+          <button id="pin-note-btn" class="icon-btn" title="Notu Sabitle / Kaldır">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button id="archive-note-btn" class="icon-btn" title="Arşivle / Arşivden Çıkar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          </button>
+          <button id="trash-note-btn" class="icon-btn danger-hover" title="Çöp Kutusuna Taşı">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+          <button id="restore-note-btn" class="btn btn-sm btn-ghost hidden">Geri Yükle</button>
+          <button id="perm-delete-btn" class="btn btn-sm btn-danger hidden">Kalıcı Sil</button>
+
+          <div class="dropdown">
+            <button id="export-btn" class="icon-btn" title="Dışa Aktar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <div id="export-menu" class="dropdown-menu hidden">
+              <button data-export="md">Markdown (.md)</button>
+              <button data-export="txt">Düz Metin (.txt)</button>
+              <button data-export="json">JSON (.json)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <span id="save-status" class="save-status">Hazır</span>
+          <div class="segmented-control" role="tablist" aria-label="Editör Görünümü">
+            <button class="seg-btn active" data-mode="edit">Yaz</button>
+            <button class="seg-btn" data-mode="split">Bölünmüş</button>
+            <button class="seg-btn" data-mode="preview">Önizle</button>
+          </div>
+          <button id="toggle-ai-btn" class="btn btn-ai-toggle active" title="AI Asistanı (Ctrl+J)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            <span>AI Asistan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Empty Workspace State -->
+      <div id="empty-editor-state" class="empty-state hidden">
+        <div class="empty-state-icon">✨</div>
+        <h2>Bir not seçin veya yeni bir not oluşturun</h2>
+        <p>Markdown formatında yazın, yapay zeka ile özetleyin, görev çıkarın ve tüm notlarınızla sohbet edin.</p>
+        <button id="empty-create-btn" class="btn btn-primary">+ Yeni Not Oluştur</button>
+      </div>
+
+      <!-- Active Editor Area -->
+      <div id="editor-container" class="editor-container">
+        <div class="editor-head">
+          <input id="note-title-input" type="text" class="note-title-input" placeholder="Başlıksız Not..." />
+          <div class="tags-row">
+            <div id="note-tags-list" class="note-tags-list"></div>
+            <input id="add-tag-input" type="text" class="add-tag-input" placeholder="+ etiket (Enter)" />
+            <button id="quick-ai-tags-btn" class="chip-btn" title="AI ile akıllı etiket ve başlık öner">
+              ✨ AI Etiketle
+            </button>
+          </div>
+
+          <!-- Collapsible AI Summary Strip -->
+          <div id="summary-card" class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+                AI Özet
+              </span>
+              <div class="summary-actions">
+                <button id="generate-summary-btn" class="chip-btn">Özet Oluştur / Yenile</button>
+                <button id="clear-summary-btn" class="icon-btn-sm hidden" title="Özeti Temizle">×</button>
+              </div>
+            </div>
+            <p id="summary-text" class="summary-text muted">Henüz özet oluşturulmadı. Tek tıkla bu notun kısa özetini oluşturabilirsiniz.</p>
+          </div>
+        </div>
+
+        <!-- Formatting + Instant AI Action Bar -->
+        <div class="format-bar">
+          <div class="format-group">
+            <button class="fmt-btn" data-md="bold" title="Kalın (**metin**)"><strong>B</strong></button>
+            <button class="fmt-btn" data-md="italic" title="İtalik (*metin*)"><em>I</em></button>
+            <button class="fmt-btn" data-md="h2" title="Başlık (##)">H2</button>
+            <button class="fmt-btn" data-md="ul" title="Madde İşareti (-)">• Liste</button>
+            <button class="fmt-btn" data-md="check" title="Görev (- [ ])">☑ Görev</button>
+            <button class="fmt-btn" data-md="code" title="Kod Bloğu">{"{}"}</button>
+            <button class="fmt-btn" data-md="quote" title="Alıntı (>)">”</button>
+          </div>
+          <div class="format-divider"></div>
+          <div class="quick-ai-bar">
+            <span id="selection-badge" class="selection-badge">Tüm not</span>
+            <button class="ai-inline-btn" data-ai-action="improve">✨ İyileştir</button>
+            <button class="ai-inline-btn" data-ai-action="summarize">Özetle</button>
+            <button class="ai-inline-btn" data-ai-action="bulletize">Maddeleştir</button>
+            <button class="ai-inline-btn" data-ai-action="expand">Genişlet</button>
+            <button class="ai-inline-btn" data-ai-action="tasks">Görev Çıkar</button>
+            <button id="undo-ai-edit-btn" class="ai-inline-btn undo hidden" title="Son AI düzenlemesini geri al">↶ Geri Al</button>
+          </div>
+        </div>
+
+        <!-- Main Write / Split / Preview Body -->
+        <div id="editor-panes" class="editor-panes mode-edit">
+          <textarea id="note-content-input" class="note-textarea" placeholder="Düşüncelerinizi buraya yazın... (Markdown desteklenir)"></textarea>
+          <div id="note-preview" class="note-preview markdown-body"></div>
+        </div>
+
+        <!-- Interactive Checklist / Action Items Drawer -->
+        <div class="tasks-drawer">
+          <div class="tasks-header">
+            <div class="tasks-title-wrap">
+              <strong>Görevler & Aksiyon Maddeleri</strong>
+              <span id="tasks-progress-text" class="tasks-progress-text">0/0</span>
+            </div>
+            <div class="tasks-header-actions">
+              <button id="extract-tasks-quick-btn" class="chip-btn">✨ Nottan Görev Çıkar</button>
+            </div>
+          </div>
+          <div id="tasks-list" class="tasks-list"></div>
+          <form id="add-task-form" class="add-task-form">
+            <input id="new-task-input" type="text" placeholder="+ Yeni görev ekle ve Enter'a bas..." />
+          </form>
+        </div>
+
+        <footer class="editor-footer">
+          <div id="editor-stats" class="editor-stats">0 kelime · 0 karakter · ~1 dk okuma</div>
+          <div id="editor-dates" class="editor-dates"></div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Right AI Assistant Panel -->
+    <aside id="ai-panel" class="ai-panel" aria-label="AI Asistanı">
+      <div class="ai-panel-header">
+        <div class="ai-panel-title">
+          <span class="ai-spark">✨</span>
+          <div>
+            <strong>AI Asistanı</strong>
+            <div id="ai-panel-provider-badge" class="ai-sub-badge">Yerel AI</div>
+          </div>
+        </div>
+        <button id="close-ai-btn" class="icon-btn" title="Kapat">×</button>
+      </div>
+
+      <div class="ai-scope-bar">
+        <label class="scope-chip">
+          <input type="radio" name="ai-scope" value="note" checked />
+          <span>Aktif Not / Seçim</span>
+        </label>
+        <label class="scope-chip">
+          <input type="radio" name="ai-scope" value="all_notes" />
+          <span>Tüm Notlar (Soru-Cevap)</span>
+        </label>
+      </div>
+
+      <div class="ai-panel-scroll">
+        <div class="ai-tools-grid">
+          <button class="ai-tool-card" data-ai-action="summarize">
+            <span class="ai-tool-title">Özetle</span>
+            <span class="ai-tool-desc">Ana fikri ve kilit noktaları çıkar</span>
+          </button>
+          <button class="ai-tool-card" data-ai-action="improve">
+            <span class="ai-tool-title">Yazımı İyileştir</span>
+            <span class="ai-tool-desc">Akıcılık, imla ve yapı düzenle</span>
+          </button>
+          <button class="ai-tool-card" data-ai-action="bulletize">
+            <span class="ai-tool-title">Maddeleştir</span>
+            <span class="ai-tool-desc">Paragrafları net maddelere böl</span>
+          </button>
+          <button class="ai-tool-card" data-ai-action="expand">
+            <span class="ai-tool-title">Genişlet</span>
+            <span class="ai-tool-desc">Kısa taslağı detaylı nota dönüştür</span>
+          </button>
+          <button class="ai-tool-card" data-ai-action="tasks">
+            <span class="ai-tool-title">Görev Çıkar</span>
+            <span class="ai-tool-desc">Yapılacakları otomatik listele</span>
+          </button>
+          <button class="ai-tool-card" data-ai-action="tags">
+            <span class="ai-tool-title">Etiket & Başlık</span>
+            <span class="ai-tool-desc">Akıllı etiket ve başlık öner</span>
+          </button>
+        </div>
+
+        <div class="ai-translate-row">
+          <button class="btn btn-sm btn-ghost flex-1" data-ai-action="translate" data-lang="en">TR → EN Çevir</button>
+          <button class="btn btn-sm btn-ghost flex-1" data-ai-action="translate" data-lang="tr">EN → TR Çevir</button>
+        </div>
+
+        <!-- Output Card -->
+        <div id="ai-result-wrapper" class="ai-result-wrapper hidden">
+          <div class="ai-result-header">
+            <span id="ai-result-meta" class="ai-result-meta">Sonuç</span>
+            <button id="ai-copy-btn" class="chip-btn">Kopyala</button>
+          </div>
+          <div id="ai-notice-banner" class="ai-notice-banner hidden"></div>
+          <div id="ai-loading" class="ai-loading hidden">
+            <div class="spinner"></div>
+            <span>Yapay zeka düşünüyor...</span>
+          </div>
+          <div id="ai-result-body" class="ai-result-body markdown-body"></div>
+          <div id="ai-result-citations" class="ai-citations hidden"></div>
+          <div id="ai-result-actions" class="ai-result-actions">
+            <button id="ai-append-btn" class="btn btn-sm btn-ghost">Nota Ekle</button>
+            <button id="ai-replace-btn" class="btn btn-sm btn-ghost">Metni Değiştir</button>
+            <button id="ai-save-summary-btn" class="btn btn-sm btn-primary hidden">Özete Kaydet</button>
+            <button id="ai-apply-tasks-btn" class="btn btn-sm btn-primary hidden">Görevlere Aktar</button>
+            <button id="ai-apply-tags-btn" class="btn btn-sm btn-primary hidden">Etiketleri Uygula</button>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div id="ai-history-section" class="ai-history-section hidden">
+          <div class="ai-history-header">Son AI İşlemleri</div>
+          <div id="ai-history-list" class="ai-history-list"></div>
+        </div>
+      </div>
+
+      <!-- Custom Prompt / Ask Notes Input -->
+      <form id="ai-prompt-form" class="ai-prompt-form">
+        <div class="ai-prompt-chips">
+          <button type="button" class="prompt-chip" data-prompt="Bu nottaki en önemli kararları ve riskleri özetle">Kararlar & Riskler</button>
+          <button type="button" class="prompt-chip" data-prompt="Bu notu profesyonel bir e-posta taslağına dönüştür">E-posta Taslağı</button>
+        </div>
+        <div class="ai-prompt-input-wrap">
+          <textarea id="ai-custom-input" rows="2" placeholder="Not hakkında soru sor veya özel AI talimatı yaz... (Ctrl+Enter)"></textarea>
+          <button id="ai-send-btn" type="submit" class="btn btn-primary btn-sm" title="Gönder">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-title">Yapay Zeka ve Uygulama Ayarları</h2>
+          <p class="modal-subtitle">Hibrit AI motorunu yapılandırın. API anahtarları yalnızca yerel SQLite veritabanınızda saklanır.</p>
+        </div>
+        <button id="close-settings-btn" class="icon-btn">×</button>
+      </div>
+
+      <form id="settings-form" class="modal-body">
+        <div class="form-group">
+          <label>Aktif AI Sağlayıcısı</label>
+          <div class="provider-grid">
+            <label class="provider-option">
+              <input type="radio" name="ai_provider" value="local" />
+              <div>
+                <strong>Yerel Çevrimdışı AI</strong>
+                <span>API gerekmez, anında çalışır</span>
+              </div>
+            </label>
+            <label class="provider-option">
+              <input type="radio" name="ai_provider" value="gemini" />
+              <div>
+                <strong>Google Gemini</strong>
+                <span>Gemini Flash / Pro API</span>
+              </div>
+            </label>
+            <label class="provider-option">
+              <input type="radio" name="ai_provider" value="openai" />
+              <div>
+                <strong>OpenAI / Uyumlu</strong>
+                <span>GPT-4o-mini, Groq, OpenRouter</span>
+              </div>
+            </label>
+            <label class="provider-option">
+              <input type="radio" name="ai_provider" value="ollama" />
+              <div>
+                <strong>Ollama (Yerel LLM)</strong>
+                <span>Tamamen cihazınızda çalışır</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Gemini Settings -->
+        <div id="cfg-gemini" class="provider-config hidden">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="set-gemini-key">Gemini API Anahtarı</label>
+              <div class="input-with-btn">
+                <input id="set-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+                <button type="button" id="clear-gemini-key-btn" class="btn btn-sm btn-ghost hidden">Temizle</button>
+              </div>
+              <small id="gemini-key-hint" class="field-hint"></small>
+            </div>
+            <div class="form-group">
+              <label for="set-gemini-model">Model</label>
+              <input id="set-gemini-model" type="text" value="gemini-2.5-flash" />
+            </div>
+          </div>
+        </div>
+
+        <!-- OpenAI Settings -->
+        <div id="cfg-openai" class="provider-config hidden">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="set-openai-key">OpenAI API Anahtarı</label>
+              <div class="input-with-btn">
+                <input id="set-openai-key" type="password" placeholder="sk-..." autocomplete="off" />
+                <button type="button" id="clear-openai-key-btn" class="btn btn-sm btn-ghost hidden">Temizle</button>
+              </div>
+              <small id="openai-key-hint" class="field-hint"></small>
+            </div>
+            <div class="form-group">
+              <label for="set-openai-model">Model</label>
+              <input id="set-openai-model" type="text" value="gpt-4o-mini" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="set-openai-base">API Taban URL (OpenAI veya Uyumlu Servis)</label>
+            <input id="set-openai-base" type="text" value="https://api.openai.com/v1" />
+          </div>
+        </div>
+
+        <!-- Ollama Settings -->
+        <div id="cfg-ollama" class="provider-config hidden">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="set-ollama-url">Ollama Sunucu Adresi</label>
+              <input id="set-ollama-url" type="text" value="http://localhost:11434" />
+            </div>
+            <div class="form-group">
+              <label for="set-ollama-model">Model Adı</label>
+              <input id="set-ollama-model" type="text" value="llama3.2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="set-ai-tone">Yanıt Tonu</label>
+            <select id="set-ai-tone">
+              <option value="profesyonel">Profesyonel</option>
+              <option value="samimi">Samimi & Doğal</option>
+              <option value="kısa">Kısa & Öz</option>
+              <option value="akademik">Akademik & Detaylı</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="set-ai-lang">Varsayılan Yanıt Dili</label>
+            <select id="set-ai-lang">
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="set-fallback" type="checkbox" checked />
+          <span>Harici AI sağlayıcısı yanıt veremezse otomatik olarak <strong>Yerel Çevrimdışı AI</strong>'ya geç</span>
+        </label>
+
+        <div id="test-conn-result" class="test-conn-result hidden"></div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" id="test-connection-btn" class="btn btn-ghost">Bağlantıyı Test Et</button>
+            <a href="/api/export" class="btn btn-ghost" download="notzeka-yedek.json">Tümünü Yedekle</a>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" id="cancel-settings-btn" class="btn btn-ghost">İptal</button>
+            <button type="submit" class="btn btn-primary">Ayarları Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Folder Modal -->
+  <div id="folder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="folder-modal-title">Yeni Klasör</h2>
+        <button id="close-folder-modal-btn" class="icon-btn">×</button>
+      </div>
+      <form id="folder-form" class="modal-body">
+        <div class="form-group">
+          <label for="folder-name-input">Klasör Adı</label>
+          <input id="folder-name-input" type="text" placeholder="Örn: Toplantılar, Kitap Notları..." required maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label>Renk</label>
+          <div class="color-palette" id="folder-color-palette">
+            <button type="button" class="color-swatch selected" data-color="#7c6cff" style="background:#7c6cff"></button>
+            <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981"></button>
+            <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+            <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+            <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899"></button>
+            <button type="button" class="color-swatch" data-color="#ef4444" style="background:#ef4444"></button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancel-folder-btn" class="btn btn-ghost">İptal</button>
+          <button type="submit" class="btn btn-primary">Oluştur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/markdown.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
